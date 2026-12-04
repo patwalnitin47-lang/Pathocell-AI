@@ -35,7 +35,7 @@ export function ThemeProvider({ children }) {
 
       setResolvedTheme(active);
       document.documentElement.setAttribute('data-theme', active);
-
+      
       const meta = document.getElementById('theme-color-meta');
       if (meta) {
         meta.setAttribute('content', active === 'dark' ? '#0B1620' : '#FFFFFF');

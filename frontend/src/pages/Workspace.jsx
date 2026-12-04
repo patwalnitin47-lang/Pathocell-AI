@@ -16,7 +16,7 @@ export default function Workspace({ user, onLogout }) {
   const [activeHotspot, setActiveHotspot] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [health, setHealth] = useState(null);
-
+  
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [isAuditOpen, setIsAuditOpen] = useState(false);
   const [pdfPreviewSlide, setPdfPreviewSlide] = useState(null);

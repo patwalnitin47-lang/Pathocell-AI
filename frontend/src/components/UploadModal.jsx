@@ -8,7 +8,7 @@ export default function UploadModal({ isOpen, onClose, onUploadSuccess }) {
   const [age, setAge] = useState('');
   const [sex, setSex] = useState('Female');
   const [analysisMode, setAnalysisMode] = useState('Fast preview');
-
+  
   const [isUploading, setIsUploading] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
 

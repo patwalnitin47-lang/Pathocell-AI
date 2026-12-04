@@ -120,9 +120,9 @@ export default function AuditModal({ isOpen, onClose }) {
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <button
+            <button 
               type="button"
-              onClick={fetchLogs}
+              onClick={fetchLogs} 
               className="btn-secondary touch-target"
               style={{ padding: '6px 10px', fontSize: '12px' }}
               title="Refresh logs"

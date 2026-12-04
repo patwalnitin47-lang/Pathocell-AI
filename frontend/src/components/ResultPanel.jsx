@@ -280,7 +280,7 @@ export default function ResultPanel({
                   <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text)', marginBottom: '4px' }}>
                     {slide.predicted_class_name || 'Analysis complete'}
                   </div>
-
+                  
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '13px', color: 'var(--muted)' }}>
                     <span>Diagnostic Confidence:</span>
                     <span style={{ fontWeight: '700', color: 'var(--primary)' }}>
@@ -444,7 +444,7 @@ export default function ResultPanel({
                 );
               })}
             </div>
-
+            
             <div style={{ fontSize: '11px', color: 'var(--muted)', marginTop: '6px', fontStyle: 'italic', display: 'flex', alignItems: 'center', gap: '4px' }}>
               <Info size={12} style={{ flexShrink: 0 }} />
               <span>Focus scores are relative within this slide; not clinical chance of cancer.</span>

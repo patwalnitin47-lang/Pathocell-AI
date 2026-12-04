@@ -16,7 +16,7 @@ export default function SideBySideViewer({
   const [viewMode, setViewMode] = useState(isMobile ? (mobileViewType || 'original') : 'side-by-side');
   const [heatmapOpacity, setHeatmapOpacity] = useState(0.65);
   const [isOpacitySheetOpen, setIsOpacitySheetOpen] = useState(false);
-
+  
   // Synced pan & zoom state
   const [zoom, setZoom] = useState(1.0);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -205,7 +205,7 @@ export default function SideBySideViewer({
   const hotspots = isAnalysed ? (slide.hotspots || []) : [];
 
   return (
-    <div
+    <div 
       ref={containerRef}
       style={{
         flex: 1,
@@ -458,7 +458,7 @@ export default function SideBySideViewer({
       </div>
 
       {/* Main Viewport Grid (Neutral background, side-by-side or stacked) */}
-      <div
+      <div 
         style={{
           flex: 1,
           display: 'grid',

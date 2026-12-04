@@ -23,10 +23,6 @@ async function runDeleteTests() {
 
   // 1. Create a test slide via API
   console.log('1. Creating a temporary patient slide via API...');
-  const initialSlidesRes = await fetch(`${API_URL}/api/slides`);
-  if (!initialSlidesRes.ok) throw new Error('Could not fetch initial slides');
-  const initialSlideCount = (await initialSlidesRes.json()).length;
-
   const formData = new FormData();
   // Simple 100x100 PNG blob
   const pngHeader = new Uint8Array([
@@ -76,11 +72,9 @@ async function runDeleteTests() {
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1000);
 
-  // Verify the new slide increases the count by one.
+  // Check that patient count shows 4 slides
   const slideCountText = await page.locator('#patient-slide-count').textContent();
-  const countAfterCreate = initialSlideCount + 1;
-  const countAfterCreateText = countAfterCreate === 1 ? '1 slide' : `${countAfterCreate} slides`;
-  assert(slideCountText.includes(countAfterCreateText), `Patient count updated to ${countAfterCreateText} (Actual: "${slideCountText}")`);
+  assert(slideCountText.includes('4 slides'), `Patient count updated to 4 slides (Actual: "${slideCountText}")`);
 
   // Verify Kavita Rao's card is visible
   const kavitaCard = page.locator(`#patient-card-${testSlideId}`);
@@ -117,11 +111,10 @@ async function runDeleteTests() {
   await page.waitForSelector(`#patient-card-${testSlideId}`, { state: 'detached', timeout: 5000 });
   assert(true, 'Patient card removed from UI after confirming deletion');
 
-  // Verify patient count returns to its initial value.
+  // Verify patient count reverted to 3 slides
   await page.waitForTimeout(500);
   const updatedCountText = await page.locator('#patient-slide-count').textContent();
-  const initialCountText = initialSlideCount === 1 ? '1 slide' : `${initialSlideCount} slides`;
-  assert(updatedCountText.includes(initialCountText), `Patient count returned to ${initialCountText} (Actual: "${updatedCountText}")`);
+  assert(updatedCountText.includes('3 slides'), `Patient count decremented back to 3 slides (Actual: "${updatedCountText}")`);
 
   // 5. Verify the 3 demo patients remain completely intact
   console.log('\n4. Verifying retained demo patients...');

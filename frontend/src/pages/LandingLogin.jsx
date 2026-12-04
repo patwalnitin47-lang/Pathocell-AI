@@ -4,7 +4,7 @@ import ThemeToggle from '../components/ThemeToggle';
 
 export default function LandingLogin({ onLoginSuccess }) {
   const [email, setEmail] = useState('dr.tiwari@pathocell.ai');
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState('clinical-pass-2026');
   const [role, setRole] = useState('Pathologist');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);

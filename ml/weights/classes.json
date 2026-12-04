@@ -1,0 +1,42 @@
+[
+  {
+    "id": 0,
+    "code": "NORMAL_BENIGN",
+    "name": "Normal / Benign Tissue",
+    "is_malignant": false,
+    "risk_level": "Low",
+    "description": "Morphology indicates benign or normal tissue architecture with preserved cellular borders and no overt neoplastic changes."
+  },
+  {
+    "id": 1,
+    "code": "BREAST_INVASIVE_CARCINOMA",
+    "name": "Breast Invasive Carcinoma",
+    "is_malignant": true,
+    "risk_level": "High",
+    "description": "Malignant epithelial tumor exhibiting invasion into surrounding breast stroma, nuclear pleomorphism, and disordered architecture."
+  },
+  {
+    "id": 2,
+    "code": "LUNG_ADENOCARCINOMA",
+    "name": "Lung Adenocarcinoma",
+    "is_malignant": true,
+    "risk_level": "High",
+    "description": "Non-small cell lung carcinoma with glandular differentiation, mucin production, and atypical glandular proliferation."
+  },
+  {
+    "id": 3,
+    "code": "COLON_ADENOCARCINOMA",
+    "name": "Colon Adenocarcinoma",
+    "is_malignant": true,
+    "risk_level": "High",
+    "description": "Invasive colorectal glandular neoplasia displaying cribriform formations, desmoplastic stroma, and hyperchromatic stratified nuclei."
+  },
+  {
+    "id": 4,
+    "code": "PROSTATE_ADENOCARCINOMA",
+    "name": "Prostate Adenocarcinoma",
+    "is_malignant": true,
+    "risk_level": "High",
+    "description": "Acinar adenocarcinoma of the prostate characterized by crowded irregular glands lacking the basal cell layer with prominent nucleoli."
+  }
+]

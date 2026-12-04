@@ -1,0 +1,21 @@
+{
+  "name": "pathocell-ai",
+  "version": "2.0.0",
+  "description": "PathoCell AI: Explainable Cancer Detection from Whole Slide Images",
+  "scripts": {
+    "dev:backend": "python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:all": "run_all.bat",
+    "test": "pytest backend/tests/ -v",
+    "doctor": "python scripts/doctor.py"
+  },
+  "keywords": [
+    "pathology",
+    "multiple-instance-learning",
+    "whole-slide-images",
+    "cancer-detection",
+    "explainable-ai"
+  ],
+  "author": "Antigravity AI (Clinical Lead: Dr. Sanket Kumar Tiwari)",
+  "license": "Apache-2.0"
+}
