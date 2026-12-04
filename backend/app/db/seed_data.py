@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from backend.app.config import settings
 from backend.app.db.models import SlideModel, HotspotModel, UserModel, AuditLogModel
 from backend.app.services.inference_service import inference_engine
-from backend.app.services.slide_service import background_analyze_slide
+from backend.app.services.slide_service import background_analyze_slide, analysis_executor
 
 
 def create_realistic_he_slide(filepath: str, cancer_type: str, width: int = 2048, height: int = 2048, seed: int = None):
@@ -237,7 +237,7 @@ def seed_database_slides(db: Session):
         db.add(slide)
         db.commit()
 
-        # Run inference in background queue to generate real heatmap, Otsu mask, and hotspots
-        background_analyze_slide(slide.id)
+        # Queue inference in background thread so API server binds port immediately
+        analysis_executor.submit(background_analyze_slide, slide.id)
 
     print("Demo slides successfully queued for analysis.")

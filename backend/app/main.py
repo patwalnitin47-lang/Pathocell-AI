@@ -7,10 +7,10 @@ Persona: Dr. Sanket Kumar Tiwari, Pathologist (SKT)
 import os
 import sys
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 
 # Ensure root in sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
@@ -67,16 +67,33 @@ app.include_router(slides.router)
 app.include_router(audit.router)
 
 
-@app.get("/")
-def root():
-    return {
-        "product": "PathoCell AI",
-        "version": settings.VERSION,
-        "clinician": settings.DEFAULT_DOCTOR_NAME,
-        "status": "Operational",
-        "docs_url": "/docs",
-        "disclaimer": "Research prototype. Decision support only. Final diagnosis is made by a licensed pathologist. Not validated for clinical use."
-    }
+FRONTEND_DIST = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist"))
+SERVE_FRONTEND = os.getenv("SERVE_FRONTEND", "").lower() == "true" and os.path.exists(os.path.join(FRONTEND_DIST, "index.html"))
+
+if SERVE_FRONTEND:
+    assets_dir = os.path.join(FRONTEND_DIST, "assets")
+    if os.path.isdir(assets_dir):
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="frontend-assets")
+
+    @app.get("/{full_path:path}")
+    def serve_react_app(full_path: str):
+        if full_path.startswith("api/") or full_path == "health":
+            raise HTTPException(status_code=404, detail="Not found")
+        candidate = os.path.join(FRONTEND_DIST, full_path) if full_path else ""
+        if full_path and os.path.isfile(candidate):
+            return FileResponse(candidate)
+        return FileResponse(os.path.join(FRONTEND_DIST, "index.html"))
+else:
+    @app.get("/")
+    def root():
+        return {
+            "product": "PathoCell AI",
+            "version": settings.VERSION,
+            "clinician": settings.DEFAULT_DOCTOR_NAME,
+            "status": "Operational",
+            "docs_url": "/docs",
+            "disclaimer": "Research prototype. Decision support only. Final diagnosis is made by a licensed pathologist. Not validated for clinical use."
+        }
 
 
 if __name__ == "__main__":

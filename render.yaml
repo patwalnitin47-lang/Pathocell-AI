@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: pathocell-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DEVICE
+        value: cpu
+      - key: SERVE_FRONTEND
+        value: "true"
+      - key: DEBUG
+        value: "false"
+      - key: BATCH_SIZE
+        value: "32"
+      - key: JWT_SECRET_KEY
+        generateValue: true

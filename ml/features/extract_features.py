@@ -55,6 +55,18 @@ class WSITileDataset(Dataset):
         return tensor, idx
 
 
+_ENCODER_CACHE: Dict[str, TileFeatureExtractor] = {}
+
+
+def _get_encoder(torch_device: torch.device) -> TileFeatureExtractor:
+    key = str(torch_device)
+    if key not in _ENCODER_CACHE:
+        enc = TileFeatureExtractor(pretrained=True).to(torch_device)
+        enc.eval()
+        _ENCODER_CACHE[key] = enc
+    return _ENCODER_CACHE[key]
+
+
 def extract_slide_features(
     slide_path: str,
     cache_dir: str = "storage/cache",
@@ -101,9 +113,8 @@ def extract_slide_features(
         reader.close()
         raise ValueError(f"No valid diagnostic tissue tiles found in slide: {slide_path}")
 
-    # Initialize feature extractor
-    encoder = TileFeatureExtractor(pretrained=True).to(torch_device)
-    encoder.eval()
+    # Reuse singleton feature extractor to avoid duplicate memory spikes
+    encoder = _get_encoder(torch_device)
 
     dataset = WSITileDataset(reader, tiles)
     # Windows DataLoader works best with num_workers=0 to avoid multiprocessing spawn overhead

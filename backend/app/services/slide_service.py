@@ -21,8 +21,8 @@ from backend.app.services.dzi_service import DZITileGenerator
 from ml.preprocessing.tiling import SlideReader
 from ml.features.extract_features import compute_file_sha256
 
-# In-process thread pool for asynchronous background slide analysis (No Redis/Docker required)
-analysis_executor = ThreadPoolExecutor(max_workers=2)
+# In-process thread pool for asynchronous background slide analysis (1 worker keeps memory low)
+analysis_executor = ThreadPoolExecutor(max_workers=1)
 
 # Supported formats per PRD: WSI formats + standard images
 ALLOWED_EXTENSIONS = {

@@ -1,0 +1,11 @@
+.git
+.env
+storage
+__pycache__
+.pytest_cache
+frontend/node_modules
+frontend/screenshots
+frontend/*.png
+PathoCell_Dataset
+Sample_WSI_Images
+*.log
