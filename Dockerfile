@@ -15,6 +15,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     MALLOC_ARENA_MAX=2 \
     OMP_NUM_THREADS=1 \
     MKL_NUM_THREADS=1 \
+    OTEL_SDK_DISABLED=true \
     DEVICE=cpu \
     BATCH_SIZE=4 \
     SERVE_FRONTEND=true \
@@ -33,7 +34,8 @@ RUN pip install --no-cache-dir \
     --index-url https://download.pytorch.org/whl/cpu
 
 COPY backend/requirements.txt ./backend/requirements.txt
-RUN pip install --no-cache-dir -r backend/requirements.txt imagecodecs
+RUN pip install --no-cache-dir -r backend/requirements.txt imagecodecs && \
+    pip install --no-cache-dir "fastapi==0.115.12" "uvicorn[standard]==0.34.0"
 
 # Pre-cache EfficientNet-B0 ImageNet weights during build so first inference is instant
 RUN python -c "from torchvision.models import efficientnet_b0, EfficientNet_B0_Weights; efficientnet_b0(weights=EfficientNet_B0_Weights.DEFAULT)"
