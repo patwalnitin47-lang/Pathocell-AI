@@ -11,6 +11,7 @@ Orchestrates:
 
 import os
 import sys
+import gc
 import json
 import numpy as np
 import torch
@@ -80,19 +81,20 @@ class InferencePipeline:
         if progress_callback:
             progress_callback(10, "Extracting slide thumbnail and tissue mask...")
 
-        # 1. Read slide & save thumbnail
+        # 1. Read slide & save thumbnail (1024px preview keeps overlay memory compact)
         reader = SlideReader(slide_path)
         try:
             slide_w, slide_h = reader.dimensions
             
             thumb_path = os.path.join(settings.UPLOAD_DIR, f"{slide_id}_thumb.png")
             if not os.path.exists(thumb_path):
-                thumbnail = reader.get_thumbnail(max_size=(2048, 2048))
+                thumbnail = reader.get_thumbnail(max_size=(1024, 1024))
                 thumbnail.save(thumb_path, format="PNG")
             else:
                 thumbnail = Image.open(thumb_path)
             
             thumb_w, thumb_h = thumbnail.size
+            thumbnail.close()
 
             if progress_callback:
                 progress_callback(30, "Segmenting 256x256 tissue tiles at 20x...")
@@ -111,63 +113,68 @@ class InferencePipeline:
 
             if len(tiles) == 0:
                 raise ValueError("Slide contains no diagnostic tissue or tissue ratio is below 50%.")
+        finally:
+            reader.close()
 
-            if progress_callback:
-                progress_callback(55, f"Extracting embeddings for {len(tiles)} diagnostic tiles...")
+        if progress_callback:
+            progress_callback(55, f"Extracting embeddings for {len(tiles)} diagnostic tiles...")
 
-            # 3. Extract or load cached embeddings
-            features, cached_tiles, meta = extract_slide_features(
-                slide_path=slide_path,
-                cache_dir=settings.CACHE_DIR,
-                tile_size=settings.TILE_SIZE,
-                max_preview_tiles=max_tiles,
-                batch_size=settings.BATCH_SIZE,
-                device=settings.DEVICE
-            )
-            if cached_tiles and len(cached_tiles) == features.shape[0]:
-                tiles = cached_tiles
+        # 3. Extract or load cached embeddings (only one SlideReader open at a time)
+        features, cached_tiles, meta = extract_slide_features(
+            slide_path=slide_path,
+            cache_dir=settings.CACHE_DIR,
+            tile_size=settings.TILE_SIZE,
+            max_preview_tiles=max_tiles,
+            batch_size=settings.BATCH_SIZE,
+            device=settings.DEVICE
+        )
+        if cached_tiles and len(cached_tiles) == features.shape[0]:
+            tiles = cached_tiles
 
-            if progress_callback:
-                progress_callback(75, "Running Gated Attention-MIL slide-level aggregation...")
+        if progress_callback:
+            progress_callback(75, "Running Gated Attention-MIL slide-level aggregation...")
 
-            # 4. Attention MIL forward pass
-            features_device = features.to(self.device)
-            with torch.inference_mode():
-                logits, attention_weights, slide_emb = self.model(features_device)
-                probs = F.softmax(logits, dim=-1).squeeze(0).cpu().numpy()
-                attn_scores = attention_weights.cpu().numpy()
+        # 4. Attention MIL forward pass
+        features_device = features.to(self.device)
+        with torch.inference_mode():
+            logits, attention_weights, slide_emb = self.model(features_device)
+            probs = F.softmax(logits, dim=-1).squeeze(0).cpu().numpy()
+            attn_scores = attention_weights.cpu().numpy()
+        del features, features_device, logits, attention_weights, slide_emb
 
-            pred_class_id = int(np.argmax(probs))
-            confidence = float(probs[pred_class_id])
-            class_info = self.class_map.get(pred_class_id, {
-                "name": f"Class {pred_class_id}",
-                "code": f"CLASS_{pred_class_id}",
-                "is_malignant": pred_class_id > 0,
-                "risk_level": "High" if pred_class_id > 0 else "Low"
-            })
+        pred_class_id = int(np.argmax(probs))
+        confidence = float(probs[pred_class_id])
+        class_info = self.class_map.get(pred_class_id, {
+            "name": f"Class {pred_class_id}",
+            "code": f"CLASS_{pred_class_id}",
+            "is_malignant": pred_class_id > 0,
+            "risk_level": "High" if pred_class_id > 0 else "Low"
+        })
 
-            is_uncertain = confidence < settings.UNCERTAINTY_THRESHOLD
-            
-            # Plain-language wording per FR7
-            conf_pct = min(98, max(50, int(round(confidence * 100))))
-            confidence_display = f"AI is {conf_pct}% sure"
+        is_uncertain = confidence < settings.UNCERTAINTY_THRESHOLD
+        
+        # Plain-language wording per FR7
+        conf_pct = min(98, max(50, int(round(confidence * 100))))
+        confidence_display = f"AI is {conf_pct}% sure"
 
-            if is_uncertain:
-                risk_level = "Medium"
-                summary_text = "Uncertain morphological patterns detected. Pathologist review strongly recommended."
-            elif class_info["is_malignant"]:
-                risk_level = "High"
-                summary_text = f"Likely cancer found ({class_info['name']}). Please review the red areas."
-            else:
-                risk_level = "Low"
-                summary_text = "No cancer detected (Normal / Benign Tissue). Green heatmap confirms non-malignant morphology."
+        if is_uncertain:
+            risk_level = "Medium"
+            summary_text = "Uncertain morphological patterns detected. Pathologist review strongly recommended."
+        elif class_info["is_malignant"]:
+            risk_level = "High"
+            summary_text = f"Likely cancer found ({class_info['name']}). Please review the red areas."
+        else:
+            risk_level = "Low"
+            summary_text = "No cancer detected (Normal / Benign Tissue). Green heatmap confirms non-malignant morphology."
 
-            all_probs = {c["name"]: round(float(probs[c["id"]]), 4) for c in self.classes if c["id"] < len(probs)}
+        all_probs = {c["name"]: round(float(probs[c["id"]]), 4) for c in self.classes if c["id"] < len(probs)}
 
-            if progress_callback:
-                progress_callback(88, "Generating explainable attention heatmap and hotspots (NMS)...")
+        if progress_callback:
+            progress_callback(88, "Generating explainable attention heatmap and hotspots (NMS)...")
 
-            # 5. Hotspots via NMS (min 3 tiles apart) + tile-level histological reasoning
+        # 5. Hotspots via NMS (min 3 tiles apart) + tile-level histological reasoning
+        reader = SlideReader(slide_path)
+        try:
             hotspots = extract_top_hotspots(
                 tiles=tiles,
                 attention_scores=attn_scores,
@@ -188,7 +195,7 @@ class InferencePipeline:
             tiles=tiles,
             attention_scores=attn_scores,
             slide_dimensions=(slide_w, slide_h),
-            canvas_size=(thumb_w, thumb_h),
+            canvas_size=(min(thumb_w, 1024), min(thumb_h, 1024)),
             tile_size=settings.TILE_SIZE,
             is_malignant=bool(class_info.get("is_malignant", pred_class_id > 0)),
             is_uncertain=is_uncertain,
@@ -201,6 +208,9 @@ class InferencePipeline:
         for hs in hotspots:
             h_val = get_heatmap_value_at_pct(smoothed_grid, hs["cx_pct"], hs["cy_pct"])
             hs["heatmap_intensity"] = round(h_val, 3)
+
+        del heatmap_rgba, smoothed_grid
+        gc.collect()
 
         if progress_callback:
             progress_callback(100, "Analysis complete. Ready for doctor review.")

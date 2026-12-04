@@ -12,8 +12,11 @@ WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    MALLOC_ARENA_MAX=2 \
+    OMP_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1 \
     DEVICE=cpu \
-    BATCH_SIZE=32 \
+    BATCH_SIZE=4 \
     SERVE_FRONTEND=true \
     DEBUG=false
 
@@ -44,3 +47,4 @@ RUN mkdir -p storage/uploads storage/cache storage/dzi storage/reports
 
 EXPOSE 10000
 CMD ["sh", "-c", "uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-10000} --workers 1"]
+

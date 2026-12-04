@@ -6,6 +6,7 @@ Supports disk caching by slide SHA-256 hash for sub-5-second slide reopening.
 
 import os
 import sys
+import gc
 import hashlib
 from typing import List, Dict, Any, Tuple, Optional
 import numpy as np
@@ -55,24 +56,12 @@ class WSITileDataset(Dataset):
         return tensor, idx
 
 
-_ENCODER_CACHE: Dict[str, TileFeatureExtractor] = {}
-
-
-def _get_encoder(torch_device: torch.device) -> TileFeatureExtractor:
-    key = str(torch_device)
-    if key not in _ENCODER_CACHE:
-        enc = TileFeatureExtractor(pretrained=True).to(torch_device)
-        enc.eval()
-        _ENCODER_CACHE[key] = enc
-    return _ENCODER_CACHE[key]
-
-
 def extract_slide_features(
     slide_path: str,
     cache_dir: str = "storage/cache",
     tile_size: int = 256,
     max_preview_tiles: Optional[int] = 500,
-    batch_size: int = 64,
+    batch_size: int = 8,
     device: str = "auto"
 ) -> Tuple[torch.Tensor, List[Dict[str, Any]], Dict[str, Any]]:
     """
@@ -113,12 +102,19 @@ def extract_slide_features(
         reader.close()
         raise ValueError(f"No valid diagnostic tissue tiles found in slide: {slide_path}")
 
-    # Reuse singleton feature extractor to avoid duplicate memory spikes
-    encoder = _get_encoder(torch_device)
+    # Limit PyTorch CPU thread pools so multi-core containers don't bloat memory
+    try:
+        torch.set_num_threads(1)
+    except Exception:
+        pass
+
+    # Load encoder ephemerally and free immediately after extracting embeddings
+    encoder = TileFeatureExtractor(pretrained=True).to(torch_device)
+    encoder.eval()
 
     dataset = WSITileDataset(reader, tiles)
     # Windows DataLoader works best with num_workers=0 to avoid multiprocessing spawn overhead
-    dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=False, num_workers=0)
+    dataloader = DataLoader(dataset, batch_size=max(1, min(batch_size, 8)), shuffle=False, num_workers=0)
 
     feature_list = []
     with torch.inference_mode():
@@ -129,6 +125,8 @@ def extract_slide_features(
 
     features = torch.cat(feature_list, dim=0) # (N, 1280)
     reader.close()
+    del encoder, dataset, dataloader, feature_list
+    gc.collect()
 
     metadata = {
         "slide_hash": slide_hash,
