@@ -1,0 +1,25 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+venv/
+.venv/
+env/
+
+# Environment Variables & Secrets
+.env
+
+# Frontend Dependencies & Build Output
+frontend/node_modules/
+frontend/dist/
+
+# Runtime Storage, Uploaded Slides (>100MB .svs), Caches & Local DB
+storage/
+!storage/.gitkeep
+
+# OS & Editor Metadata
+.DS_Store
+Thumbs.db
+*.log
+
