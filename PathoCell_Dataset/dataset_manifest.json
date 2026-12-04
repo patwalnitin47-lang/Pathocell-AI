@@ -1,0 +1,106 @@
+{
+  "dataset_root": "PathoCell_Dataset",
+  "approved_benchmark_datasets": [
+    "CAMELYON16/17",
+    "PANDA",
+    "TCGA",
+    "LC25000"
+  ],
+  "organs": {
+    "Breast": {
+      "Normal": {
+        "sources": [
+          "CAMELYON16/17",
+          "TCGA-BRCA Normal"
+        ],
+        "file_count": 1,
+        "files": [
+          "Breast_Normal_CAMELYON_Ref.tif"
+        ]
+      },
+      "Cancer": {
+        "sources": [
+          "CAMELYON16/17",
+          "TCGA-BRCA"
+        ],
+        "file_count": 2,
+        "files": [
+          "Breast_Cancer_CAMELYON17_01.tif",
+          "Breast_Cancer_TCGA_BRCA_Ref.tif"
+        ]
+      }
+    },
+    "Lung": {
+      "Normal": {
+        "sources": [
+          "LC25000",
+          "TCGA-LUAD Normal"
+        ],
+        "file_count": 1,
+        "files": [
+          "Lung_Normal_LC25000_Ref.tif"
+        ]
+      },
+      "Cancer": {
+        "sources": [
+          "LC25000",
+          "TCGA-LUAD"
+        ],
+        "file_count": 1,
+        "files": [
+          "Lung_Cancer_TCGA_LUAD_01.tif"
+        ]
+      }
+    },
+    "Colon": {
+      "Normal": {
+        "sources": [
+          "LC25000",
+          "TCGA-COAD Normal"
+        ],
+        "file_count": 5,
+        "files": [
+          "Colon_Normal_LC25000_01.jpeg",
+          "Colon_Normal_LC25000_02.png",
+          "Colon_Normal_Mucosa_03.jpg",
+          "Colon_Normal_Polyp_04.jpg",
+          "Colon_Normal_TCGA_Ref.tif"
+        ]
+      },
+      "Cancer": {
+        "sources": [
+          "LC25000",
+          "TCGA-COAD"
+        ],
+        "file_count": 3,
+        "files": [
+          "Colon_Cancer_LC25000_01.jpeg",
+          "Colon_Cancer_TCGA_COAD_02.tif",
+          "Colon_Cancer_TCGA_COAD_03.tif"
+        ]
+      }
+    },
+    "Prostate": {
+      "Normal": {
+        "sources": [
+          "PANDA",
+          "TCGA-PRAD Normal"
+        ],
+        "file_count": 1,
+        "files": [
+          "Prostate_Normal_PANDA_Ref.tif"
+        ]
+      },
+      "Cancer": {
+        "sources": [
+          "PANDA",
+          "TCGA-PRAD"
+        ],
+        "file_count": 1,
+        "files": [
+          "Prostate_Cancer_PANDA_TCGA_01.tif"
+        ]
+      }
+    }
+  }
+}
