@@ -1,0 +1,486 @@
+/* PathoCell AI Design System - Professional Medical UI (Light & Dark Theme) */
+
+:root,
+[data-theme="light"] {
+  /* PRD Spec Tokens - Light Theme */
+  --bg: #FFFFFF;
+  --panel: #F5FAFC;
+  --panel-card: #FFFFFF;
+  --panel-hover: #EBF4F7;
+  --primary: #0891B2;
+  --primary-hover: #0E7490;
+  --tint: #E0F7FA;
+  --text: #0F2A36;
+  --muted: #5B7683;
+  --border: #D6E6EC;
+  --border-subtle: #EEF3F5;
+  --danger: #DC2626;
+  --warning: #D97706;
+  --success: #059669;
+  --viewer-bg: #EEF3F5;
+
+  /* Component Semantic Colors (WCAG AA Contrast >= 4.5:1) */
+  --danger-bg: #FEE2E2;
+  --danger-text: #991B1B;
+  --danger-border: #FCA5A5;
+
+  --warning-bg: #FEF3C7;
+  --warning-text: #92400E;
+  --warning-border: #FCD34D;
+
+  --success-bg: #ECFDF5;
+  --success-text: #065F46;
+  --success-border: #A7F3D0;
+
+  --info-bg: #F0F9FF;
+  --info-text: #0369A1;
+  --info-border: #BAE6FD;
+
+  --pending-bg: #F1F5F9;
+  --pending-text: #475569;
+  --pending-border: #CBD5E1;
+
+  --modal-backdrop: rgba(15, 42, 54, 0.45);
+  --header-bg: #FFFFFF;
+  --hero-overlay: linear-gradient(to right, #FFFFFF 0%, rgba(255, 255, 255, 0.90) 35%, rgba(255, 255, 255, 0.15) 100%);
+  --hero-overlay-mobile: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.92) 55%, #FFFFFF 100%);
+  --glass-card: rgba(255, 255, 255, 0.96);
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 2px 0 rgba(15, 42, 54, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(15, 42, 54, 0.08), 0 2px 4px -1px rgba(15, 42, 54, 0.04);
+  --text-inverse: #FFFFFF;
+  --heatmap-legend-gradient: linear-gradient(to right, #0000FF, #00FFFF, #00FF00, #FFFF00, #FF0000);
+}
+
+[data-theme="dark"] {
+  /* PRD Spec Tokens - Dark Theme */
+  --bg: #0B1620;
+  --panel: #101F2B;
+  --panel-card: #152736;
+  --panel-hover: #1B3245;
+  --primary: #22B8D6;
+  --primary-hover: #4FCBE3;
+  --tint: #0E3342;
+  --text: #E6F1F5;
+  --muted: #8FA8B5;
+  --border: #1F3644;
+  --border-subtle: #162B3A;
+  --danger: #F87171;
+  --warning: #FBBF24;
+  --success: #34D399;
+  --viewer-bg: #0A0F14;
+
+  /* Component Semantic Colors (WCAG AA Contrast >= 4.5:1) */
+  --danger-bg: rgba(248, 113, 113, 0.15);
+  --danger-text: #FCA5A5;
+  --danger-border: rgba(248, 113, 113, 0.35);
+
+  --warning-bg: rgba(251, 191, 36, 0.15);
+  --warning-text: #FDE68A;
+  --warning-border: rgba(251, 191, 36, 0.35);
+
+  --success-bg: rgba(52, 211, 153, 0.15);
+  --success-text: #6EE7B7;
+  --success-border: rgba(52, 211, 153, 0.35);
+
+  --info-bg: rgba(34, 184, 214, 0.15);
+  --info-text: #7DD3FC;
+  --info-border: rgba(34, 184, 214, 0.35);
+
+  --pending-bg: rgba(143, 168, 181, 0.15);
+  --pending-text: #CBD5E1;
+  --pending-border: rgba(143, 168, 181, 0.28);
+
+  --modal-backdrop: rgba(0, 0, 0, 0.72);
+  --header-bg: #101F2B;
+  --hero-overlay: linear-gradient(to right, #0B1620 0%, rgba(11, 22, 32, 0.94) 35%, rgba(11, 22, 32, 0.35) 100%);
+  --hero-overlay-mobile: linear-gradient(to bottom, rgba(11, 22, 32, 0) 0%, rgba(11, 22, 32, 0.92) 55%, #0B1620 100%);
+  --glass-card: rgba(16, 31, 43, 0.96);
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.45), 0 2px 4px -1px rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.55), 0 4px 6px -2px rgba(0, 0, 0, 0.35);
+  --text-inverse: #FFFFFF;
+  --heatmap-legend-gradient: linear-gradient(to right, #0000FF, #00FFFF, #00FF00, #FFFF00, #FF0000);
+}
+
+/* Base Reset & Mobile-First Foundation */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+html, body {
+  width: 100%;
+  min-width: 320px;
+  overflow-x: hidden;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Mobile Safe Areas and Viewport Support */
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+/* Fluid Typography (clamp) */
+h1 {
+  font-size: clamp(1.25rem, 2vw + 1rem, 1.5rem);
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: clamp(1rem, 1.5vw + 0.75rem, 1.15rem);
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+p, span, label {
+  font-size: 14px;
+}
+
+.text-muted {
+  color: var(--muted);
+}
+
+.text-xs {
+  font-size: 12px;
+}
+
+/* Touch Targets: at least 44x44px for primary interactive mobile elements */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Buttons */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--primary);
+  color: #FFFFFF;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 38px;
+  transition: all 150ms ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--panel-card);
+  color: var(--primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 38px;
+  transition: all 150ms ease;
+}
+
+.btn-secondary:hover {
+  border-color: var(--primary);
+  background-color: var(--panel-hover);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-sm {
+  padding: 4px 10px;
+  font-size: 12px;
+  min-height: 32px;
+}
+
+.btn-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background-color: var(--panel-card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.btn-icon:hover {
+  background-color: var(--panel-hover);
+  border-color: var(--primary);
+}
+
+/* Form Inputs - 16px minimum on mobile to prevent iOS zoom-on-focus */
+.input-field {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--panel-card);
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+@media (max-width: 640px) {
+  .input-field,
+  select.input-field,
+  textarea.input-field {
+    font-size: 16px !important;
+  }
+}
+
+.input-field:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--tint);
+}
+
+/* Risk Chips (WCAG AA Compliant) */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.chip-high {
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+}
+
+.chip-medium {
+  background-color: var(--warning-bg);
+  color: var(--warning-text);
+  border: 1px solid var(--warning-border);
+}
+
+.chip-low {
+  background-color: var(--success-bg);
+  color: var(--success-text);
+  border: 1px solid var(--success-border);
+}
+
+.chip-pending {
+  background-color: var(--pending-bg);
+  color: var(--pending-text);
+  border: 1px solid var(--pending-border);
+}
+
+.chip-failed {
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+}
+
+/* Status Badges */
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.badge-waiting {
+  background-color: var(--pending-bg);
+  color: var(--pending-text);
+  border: 1px solid var(--pending-border);
+}
+
+.badge-analysing {
+  background-color: var(--info-bg);
+  color: var(--info-text);
+  border: 1px solid var(--info-border);
+}
+
+.badge-ready {
+  background-color: var(--tint);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+}
+
+.badge-reviewed {
+  background-color: var(--success-bg);
+  color: var(--success-text);
+  border: 1px solid var(--success-border);
+}
+
+.badge-failed {
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+}
+
+/* Panels & Cards */
+.card-panel {
+  background-color: var(--panel-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Neutral Viewer Container (Strict neutral background, no image tinting) */
+.viewer-wrapper {
+  background-color: var(--viewer-bg) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Accessibility Focus Ring */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Floating Action Button (FAB) on Mobile */
+.mobile-fab {
+  position: fixed;
+  bottom: calc(16px + var(--sab));
+  right: 16px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background-color: var(--primary);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-lg);
+  border: none;
+  cursor: pointer;
+  z-index: 60;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.mobile-fab:active {
+  transform: scale(0.95);
+}
+
+/* Bottom Navigation / Tabs on Mobile */
+.mobile-bottom-tabs {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(56px + var(--sab));
+  padding-bottom: var(--sab);
+  background-color: var(--panel-card);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  z-index: 50;
+}
+
+.mobile-tab-btn {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.mobile-tab-btn.active {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* Mobile Modal / Drawer Sheets */
+@media (max-width: 640px) {
+  .modal-sheet {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+  }
+}
+
+/* Prefers Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
